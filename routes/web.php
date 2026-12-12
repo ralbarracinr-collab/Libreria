@@ -197,3 +197,47 @@ Route::get('/nivel1/libros/eliminar/{id}', function ($id) {
     ]);
 
 })->whereNumber('id');
+
+// EJERCICIO 5 - QUERY BUILDER
+
+// A) Mostrar todos los libros
+Route::get('/nivel2/libros', function () {
+
+    // Obtenemos todos los libros de la tabla
+    $libros = DB::table('libros')->get();
+
+    // Devolvemos los libros en formato JSON
+    return response()->json($libros);
+    
+
+});
+// B) Buscar un libro por su ID
+Route::get('/nivel2/libros/{id}', function ($id) {
+
+    // Buscamos el libro cuyo ID coincida con el recibido
+    // first() devuelve el primer resultado o null si no existe
+    $libro = DB::table('libros')->where('id', $id)->first();
+
+    // Comprobamos si existe el libro
+    if (!$libro) {
+        return response()->json([
+            'mensaje' => 'Libro no encontrado'
+        ], 404);
+    }
+
+    // Devolvemos el libro encontrado en JSON
+    return response()->json($libro);
+
+})->whereNumber('id');
+// C) Filtrar libros por género
+Route::get('/nivel2/libros/filtro/{valor}', function ($valor) {
+
+    // Buscamos los libros cuyo género coincida con el valor recibido
+    $libros = DB::table('libros')
+        ->where('genero', $valor)
+        ->get();
+
+    // Devolvemos los resultados en JSON
+    return response()->json($libros);
+
+});
