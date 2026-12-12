@@ -4,15 +4,15 @@ use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\DB;
 
 
+// =====================================================
 // EJERCICIO 2 - CONSULTAS BÁSICAS (SQL DIRECTO)
+// =====================================================
 
 
 // A) Mostrar todos los libros
-
-// Creamos una ruta GET para acceder a /nivel1/libros
 Route::get('/nivel1/libros', function () {
 
-    // Ejecutamos una consulta SQL que selecciona todos los libros de la tabla
+    // Seleccionamos todos los libros de la tabla
     $libros = DB::select('SELECT * FROM libros');
 
     // Devolvemos los libros en formato JSON
@@ -22,53 +22,47 @@ Route::get('/nivel1/libros', function () {
 
 
 // B) Buscar un libro por su ID
-
-// Creamos una ruta GET que recibe un ID en la URL
-// Por ejemplo: /nivel1/libros/3
 Route::get('/nivel1/libros/{id}', function ($id) {
 
-    // Buscamos en la tabla libros el registro cuyo ID coincida con el recibido
-    // El símbolo ? se sustituye por el valor de $id
+    // Buscamos el libro cuyo ID coincida con el recibido
     $libro = DB::select(
         'SELECT * FROM libros WHERE id = ?',
         [$id]
     );
 
-    // Comprobamos si la consulta no ha encontrado ningún libro
+    // Comprobamos si existe el libro
     if (count($libro) == 0) {
 
-        // Devolvemos un mensaje en JSON indicando que no existe
-        // El número 404 indica que el recurso no se ha encontrado
+        // Si no existe, devolvemos un error 404
         return response()->json([
             'mensaje' => 'Libro no encontrado'
         ], 404);
     }
 
-    // Si existe el libro, devolvemos el primer resultado encontrado
+    // Devolvemos el primer libro encontrado
     return response()->json($libro[0]);
 
 })->whereNumber('id');
 
 
 // C) Filtrar libros por género
-
-// Creamos una ruta GET que recibe un valor en la URL
-// Por ejemplo: /nivel1/libros/filtro/Fantasía
 Route::get('/nivel1/libros/filtro/{valor}', function ($valor) {
 
-    // Buscamos todos los libros cuyo género coincida con el valor recibido
+    // Buscamos los libros cuyo género coincida con el recibido
     $libros = DB::select(
         'SELECT * FROM libros WHERE genero = ?',
         [$valor]
     );
 
-    // Devolvemos los resultados encontrados en formato JSON
+    // Devolvemos los resultados en JSON
     return response()->json($libros);
 
 });
 
 
+// =====================================================
 // EJERCICIO 3 - CONSULTAS CON FILTROS (SQL DIRECTO)
+// =====================================================
 
 
 // A) Mostrar libros con precio menor o igual al indicado
@@ -81,7 +75,7 @@ Route::get('/nivel1/libros/baratos/{precio}', function ($precio) {
         [$precio]
     );
 
-    // Devolvemos los libros encontrados en formato JSON
+    // Devolvemos los libros encontrados en JSON
     return response()->json($libros);
 
 });
@@ -90,15 +84,116 @@ Route::get('/nivel1/libros/baratos/{precio}', function ($precio) {
 // B) Mostrar estadísticas de los libros
 Route::get('/nivel1/libros/stats', function () {
 
-    // Contamos los libros y calculamos el precio medio
+    // Contamos los libros y calculamos su precio medio
     $resultado = DB::select(
         'SELECT COUNT(*) AS total, AVG(precio) AS precio_medio FROM libros'
     );
 
-    // Devolvemos las estadísticas en formato JSON
+    // Devolvemos las estadísticas en JSON
     return response()->json([
         'total' => (int) $resultado[0]->total,
         'precio_medio' => (float) $resultado[0]->precio_medio
     ]);
 
 });
+
+
+// =====================================================
+// EJERCICIO 4 - MODIFICACIONES (SQL DIRECTO)
+// =====================================================
+
+
+// A) Insertar un libro nuevo
+Route::get('/nivel1/libros/insertar', function () {
+
+    // Insertamos un libro nuevo utilizando SQL
+    // Los interrogantes se sustituyen por los valores del array
+    $insertado = DB::insert(
+        'INSERT INTO libros (titulo, autor, genero, precio, stock, created_at, updated_at)
+        VALUES (?, ?, ?, ?, ?, ?, ?)',
+        [
+            'El Hobbit',
+            'J.R.R. Tolkien',
+            'Fantasía',
+            17.50,
+            10,
+            now(),
+            now()
+        ]
+    );
+
+    // Comprobamos si se ha insertado correctamente
+    if (!$insertado) {
+        return response()->json([
+            'mensaje' => 'No se pudo insertar el libro'
+        ], 500);
+    }
+
+    // Obtenemos el ID del libro insertado
+    $id = DB::getPdo()->lastInsertId();
+
+    // Devolvemos un mensaje de confirmación
+    return response()->json([
+        'mensaje' => 'Libro insertado correctamente',
+        'id' => (int) $id
+    ], 201);
+
+});
+
+
+// B) Actualizar el stock de un libro
+Route::get('/nivel1/libros/actualizar/{id}/{valor}', function ($id, $valor) {
+
+    // Comprobamos si existe un libro con ese ID
+    $libro = DB::select(
+        'SELECT id FROM libros WHERE id = ?',
+        [$id]
+    );
+
+    // Si no existe, devolvemos un error 404
+    if (count($libro) == 0) {
+        return response()->json([
+            'mensaje' => 'Libro no encontrado'
+        ], 404);
+    }
+
+    // Actualizamos el stock y la fecha de modificación
+    $actualizados = DB::update(
+        'UPDATE libros SET stock = ?, updated_at = ? WHERE id = ?',
+        [$valor, now(), $id]
+    );
+
+    // Devolvemos el resultado en JSON
+    return response()->json([
+        'mensaje' => 'Stock actualizado correctamente',
+        'id' => (int) $id,
+        'nuevo_stock' => (int) $valor,
+        'registros_modificados' => $actualizados
+    ]);
+
+})->whereNumber('id')->whereNumber('valor');
+
+
+// C) Eliminar un libro por su ID
+Route::get('/nivel1/libros/eliminar/{id}', function ($id) {
+
+    // Eliminamos el libro cuyo ID coincida con el recibido
+    $eliminados = DB::delete(
+        'DELETE FROM libros WHERE id = ?',
+        [$id]
+    );
+
+    // Comprobamos si se ha eliminado algún registro
+    if ($eliminados == 0) {
+        return response()->json([
+            'mensaje' => 'Libro no encontrado'
+        ], 404);
+    }
+
+    // Devolvemos un mensaje confirmando la eliminación
+    return response()->json([
+        'mensaje' => 'Libro eliminado correctamente',
+        'id' => (int) $id
+    ]);
+
+})->whereNumber('id');
