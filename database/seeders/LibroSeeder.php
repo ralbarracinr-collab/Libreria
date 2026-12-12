@@ -9,6 +9,9 @@ class LibroSeeder extends Seeder
 {
     public function run(): void
     {
+        // Borramos los libros anteriores para evitar duplicados
+        DB::table('libros')->delete();
+
         // Insertamos los seis libros en la tabla
         DB::table('libros')->insert([
             [
