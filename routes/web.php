@@ -2,6 +2,7 @@
 
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\DB;
+use App\Models\Libro;
 
 
 // =====================================================
@@ -367,6 +368,128 @@ Route::get('/nivel2/libros/eliminar/{id}', function ($id) {
             'mensaje' => 'Libro no encontrado'
         ], 404);
     }
+
+    // Devolvemos un mensaje de confirmación
+    return response()->json([
+        'mensaje' => 'Libro eliminado correctamente',
+        'id' => (int) $id
+    ]);
+
+})->whereNumber('id');
+// =====================================================
+// EJERCICIO 9 - RUTAS CON ELOQUENT
+// =====================================================
+
+
+// A) Mostrar todos los libros
+Route::get('/nivel3/libros', function () {
+
+    // Obtenemos todos los libros utilizando el modelo
+    $libros = Libro::all();
+
+    // Devolvemos los libros en formato JSON
+    return response()->json($libros);
+
+});
+
+
+// B) Buscar un libro por su ID
+Route::get('/nivel3/libros/{id}', function ($id) {
+
+    // Buscamos el libro por su ID
+    // findOrFail devuelve un error 404 si no existe
+    try {
+        $libro = Libro::findOrFail($id);
+
+    } catch (\Illuminate\Database\Eloquent\ModelNotFoundException $e) {
+
+        return response()->json([
+            'mensaje' => 'Libro no encontrado'
+        ], 404);
+    }
+
+    // Devolvemos el libro encontrado
+    return response()->json($libro);
+
+})->whereNumber('id');
+
+
+// C) Filtrar libros por género
+Route::get('/nivel3/libros/filtro/{valor}', function ($valor) {
+
+    // Buscamos los libros cuyo género coincida con el recibido
+    $libros = Libro::where('genero', $valor)->get();
+
+    // Devolvemos los resultados en JSON
+    return response()->json($libros);
+
+});
+
+
+// D) Insertar un libro nuevo
+Route::get('/nivel3/libros/insertar', function () {
+
+    // Creamos un nuevo libro utilizando Eloquent
+    $libro = Libro::create([
+        'titulo' => 'El camino de los reyes',
+        'autor' => 'Brandon Sanderson',
+        'genero' => 'Fantasía',
+        'precio' => 26.50,
+        'stock' => 11
+    ]);
+
+    // Devolvemos el libro creado en JSON
+    return response()->json([
+        'mensaje' => 'Libro insertado correctamente',
+        'libro' => $libro
+    ], 201);
+
+});
+
+
+// E) Actualizar un libro por su ID
+Route::get('/nivel3/libros/actualizar/{id}', function ($id) {
+
+    // Buscamos el libro por su ID
+    $libro = Libro::find($id);
+
+    // Comprobamos si existe
+    if (!$libro) {
+        return response()->json([
+            'mensaje' => 'Libro no encontrado'
+        ], 404);
+    }
+
+    // Modificamos el stock del libro
+    $libro->stock = 25;
+
+    // Guardamos los cambios en la base de datos
+    $libro->save();
+
+    // Devolvemos el libro actualizado
+    return response()->json([
+        'mensaje' => 'Libro actualizado correctamente',
+        'libro' => $libro
+    ]);
+
+})->whereNumber('id');
+
+
+// F) Eliminar un libro por su ID
+Route::get('/nivel3/libros/eliminar/{id}', function ($id) {
+
+    // Buscamos el libro por su ID
+    $libro = Libro::find($id);
+
+    // Comprobamos si existe
+    if (!$libro) {
+        return response()->json([
+            'mensaje' => 'Libro no encontrado'
+        ], 404);
+    }
+
+    // Eliminamos el libro
+    $libro->delete();
 
     // Devolvemos un mensaje de confirmación
     return response()->json([
