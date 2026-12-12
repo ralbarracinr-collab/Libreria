@@ -3,9 +3,15 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Libro extends Model
 {
+    // Un libro puede tener muchas reseñas
+public function resenas(): HasMany
+{
+    return $this->hasMany(Resena::class);
+}
     // Indicamos la tabla que utiliza este modelo
     protected $table = 'libros';
 
