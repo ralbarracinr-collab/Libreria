@@ -55,6 +55,19 @@ Cada libro tiene los siguientes datos: título, autor, género, precio y stock.
 
    `php artisan serve`
 
+#Extras
+## Comparativa y conclusión
+
+| Método | Ventaja | Inconveniente |
+|---|---|---|
+| SQL directo | Mayor control de las consultas | Hay que escribir SQL |
+| Query Builder | Facilita construir consultas | Requiere conocer sus métodos |
+| Eloquent | Código más sencillo y legible | Tiene más abstracción |
+
+Personalmente, prefiero Eloquent porque permite trabajar
+con los modelos de forma más sencilla. Query Builder
+también me parece útil para consultas más específicas.
+
 ## Repositorio
 
 [GitHub - Libreria](https://github.com/ralbarracinr-collab/Libreria)
