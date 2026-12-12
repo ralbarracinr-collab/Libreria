@@ -1,3 +1,4 @@
+
 <?php
 
 use Illuminate\Support\Facades\Route;
@@ -13,10 +14,8 @@ use App\Models\Libro;
 // A) Mostrar todos los libros
 Route::get('/nivel1/libros', function () {
 
-    // Seleccionamos todos los libros de la tabla
     $libros = DB::select('SELECT * FROM libros');
 
-    // Devolvemos los libros en formato JSON
     return response()->json($libros);
 
 });
@@ -25,22 +24,18 @@ Route::get('/nivel1/libros', function () {
 // B) Buscar un libro por su ID
 Route::get('/nivel1/libros/{id}', function ($id) {
 
-    // Buscamos el libro cuyo ID coincida con el recibido
     $libro = DB::select(
         'SELECT * FROM libros WHERE id = ?',
         [$id]
     );
 
-    // Comprobamos si existe el libro
     if (count($libro) == 0) {
 
-        // Si no existe, devolvemos un error 404
         return response()->json([
             'mensaje' => 'Libro no encontrado'
         ], 404);
     }
 
-    // Devolvemos el primer libro encontrado
     return response()->json($libro[0]);
 
 })->whereNumber('id');
@@ -49,13 +44,11 @@ Route::get('/nivel1/libros/{id}', function ($id) {
 // C) Filtrar libros por género
 Route::get('/nivel1/libros/filtro/{valor}', function ($valor) {
 
-    // Buscamos los libros cuyo género coincida con el recibido
     $libros = DB::select(
         'SELECT * FROM libros WHERE genero = ?',
         [$valor]
     );
 
-    // Devolvemos los resultados en JSON
     return response()->json($libros);
 
 });
@@ -69,14 +62,11 @@ Route::get('/nivel1/libros/filtro/{valor}', function ($valor) {
 // A) Mostrar libros con precio menor o igual al indicado
 Route::get('/nivel1/libros/baratos/{precio}', function ($precio) {
 
-    // Buscamos los libros cuyo precio sea menor o igual al recibido
-    // Los ordenamos de menor a mayor precio
     $libros = DB::select(
         'SELECT * FROM libros WHERE precio <= ? ORDER BY precio ASC',
         [$precio]
     );
 
-    // Devolvemos los libros encontrados en JSON
     return response()->json($libros);
 
 });
@@ -85,12 +75,10 @@ Route::get('/nivel1/libros/baratos/{precio}', function ($precio) {
 // B) Mostrar estadísticas de los libros
 Route::get('/nivel1/libros/stats', function () {
 
-    // Contamos los libros y calculamos su precio medio
     $resultado = DB::select(
         'SELECT COUNT(*) AS total, AVG(precio) AS precio_medio FROM libros'
     );
 
-    // Devolvemos las estadísticas en JSON
     return response()->json([
         'total' => (int) $resultado[0]->total,
         'precio_medio' => (float) $resultado[0]->precio_medio
@@ -107,8 +95,6 @@ Route::get('/nivel1/libros/stats', function () {
 // A) Insertar un libro nuevo
 Route::get('/nivel1/libros/insertar', function () {
 
-    // Insertamos un libro nuevo utilizando SQL
-    // Los interrogantes se sustituyen por los valores del array
     $insertado = DB::insert(
         'INSERT INTO libros (titulo, autor, genero, precio, stock, created_at, updated_at)
         VALUES (?, ?, ?, ?, ?, ?, ?)',
@@ -123,17 +109,14 @@ Route::get('/nivel1/libros/insertar', function () {
         ]
     );
 
-    // Comprobamos si se ha insertado correctamente
     if (!$insertado) {
         return response()->json([
             'mensaje' => 'No se pudo insertar el libro'
         ], 500);
     }
 
-    // Obtenemos el ID del libro insertado
     $id = DB::getPdo()->lastInsertId();
 
-    // Devolvemos un mensaje de confirmación
     return response()->json([
         'mensaje' => 'Libro insertado correctamente',
         'id' => (int) $id
@@ -145,26 +128,22 @@ Route::get('/nivel1/libros/insertar', function () {
 // B) Actualizar el stock de un libro
 Route::get('/nivel1/libros/actualizar/{id}/{valor}', function ($id, $valor) {
 
-    // Comprobamos si existe un libro con ese ID
     $libro = DB::select(
         'SELECT id FROM libros WHERE id = ?',
         [$id]
     );
 
-    // Si no existe, devolvemos un error 404
     if (count($libro) == 0) {
         return response()->json([
             'mensaje' => 'Libro no encontrado'
         ], 404);
     }
 
-    // Actualizamos el stock y la fecha de modificación
     $actualizados = DB::update(
         'UPDATE libros SET stock = ?, updated_at = ? WHERE id = ?',
         [$valor, now(), $id]
     );
 
-    // Devolvemos el resultado en JSON
     return response()->json([
         'mensaje' => 'Stock actualizado correctamente',
         'id' => (int) $id,
@@ -178,20 +157,17 @@ Route::get('/nivel1/libros/actualizar/{id}/{valor}', function ($id, $valor) {
 // C) Eliminar un libro por su ID
 Route::get('/nivel1/libros/eliminar/{id}', function ($id) {
 
-    // Eliminamos el libro cuyo ID coincida con el recibido
     $eliminados = DB::delete(
         'DELETE FROM libros WHERE id = ?',
         [$id]
     );
 
-    // Comprobamos si se ha eliminado algún registro
     if ($eliminados == 0) {
         return response()->json([
             'mensaje' => 'Libro no encontrado'
         ], 404);
     }
 
-    // Devolvemos un mensaje confirmando la eliminación
     return response()->json([
         'mensaje' => 'Libro eliminado correctamente',
         'id' => (int) $id
@@ -199,68 +175,68 @@ Route::get('/nivel1/libros/eliminar/{id}', function ($id) {
 
 })->whereNumber('id');
 
-// EJERCICIO 5 - QUERY BUILDER
+
+// =====================================================
+// EJERCICIO 5 - CONSULTAS BÁSICAS CON QUERY BUILDER
+// =====================================================
+
 
 // A) Mostrar todos los libros
 Route::get('/nivel2/libros', function () {
 
-    // Obtenemos todos los libros de la tabla
     $libros = DB::table('libros')->get();
 
-    // Devolvemos los libros en formato JSON
     return response()->json($libros);
-    
 
 });
+
+
 // B) Buscar un libro por su ID
 Route::get('/nivel2/libros/{id}', function ($id) {
 
-    // Buscamos el libro cuyo ID coincida con el recibido
-    // first() devuelve el primer resultado o null si no existe
-    $libro = DB::table('libros')->where('id', $id)->first();
+    $libro = DB::table('libros')
+        ->where('id', $id)
+        ->first();
 
-    // Comprobamos si existe el libro
     if (!$libro) {
         return response()->json([
             'mensaje' => 'Libro no encontrado'
         ], 404);
     }
 
-    // Devolvemos el libro encontrado en JSON
     return response()->json($libro);
 
 })->whereNumber('id');
+
+
 // C) Filtrar libros por género
 Route::get('/nivel2/libros/filtro/{valor}', function ($valor) {
 
-    // Buscamos los libros cuyo género coincida con el valor recibido
     $libros = DB::table('libros')
         ->where('genero', $valor)
         ->get();
 
-    // Devolvemos los resultados en JSON
     return response()->json($libros);
 
 });
+
+
+// =====================================================
 // EJERCICIO 6 - CONSULTAS AVANZADAS CON QUERY BUILDER
+// =====================================================
 
 
 // A) Mostrar estadísticas de los libros
 Route::get('/nivel2/stats', function () {
 
-    // Contamos todos los libros de la tabla
     $total = DB::table('libros')->count();
 
-    // Calculamos el precio medio
     $media = DB::table('libros')->avg('precio');
 
-    // Obtenemos el precio más alto
     $maximo = DB::table('libros')->max('precio');
 
-    // Obtenemos el precio más bajo
     $minimo = DB::table('libros')->min('precio');
 
-    // Devolvemos todas las estadísticas en formato JSON
     return response()->json([
         'count' => $total,
         'avg' => $media,
@@ -269,19 +245,21 @@ Route::get('/nivel2/stats', function () {
     ]);
 
 });
+
+
 // B) Buscar libros utilizando LIKE
 Route::get('/nivel2/libros/buscar/{texto}', function ($texto) {
 
-    // Buscamos libros cuyo título o autor contenga el texto recibido
     $libros = DB::table('libros')
         ->where('titulo', 'LIKE', '%' . $texto . '%')
         ->orWhere('autor', 'LIKE', '%' . $texto . '%')
         ->get();
 
-    // Devolvemos los resultados encontrados en JSON
     return response()->json($libros);
 
 });
+
+
 // =====================================================
 // EJERCICIO 7 - MODIFICACIONES CON QUERY BUILDER
 // =====================================================
@@ -290,7 +268,6 @@ Route::get('/nivel2/libros/buscar/{texto}', function ($texto) {
 // A) Insertar un libro nuevo
 Route::get('/nivel2/libros/insertar', function () {
 
-    // Insertamos un libro nuevo en la tabla
     $insertado = DB::table('libros')->insert([
         'titulo' => 'El Silmarillion',
         'autor' => 'J.R.R. Tolkien',
@@ -301,17 +278,14 @@ Route::get('/nivel2/libros/insertar', function () {
         'updated_at' => now()
     ]);
 
-    // Comprobamos si se ha insertado correctamente
     if (!$insertado) {
         return response()->json([
             'mensaje' => 'No se pudo insertar el libro'
         ], 500);
     }
 
-    // Obtenemos el ID del libro insertado
     $id = DB::getPdo()->lastInsertId();
 
-    // Devolvemos un mensaje de confirmación en JSON
     return response()->json([
         'mensaje' => 'Libro insertado correctamente',
         'id' => (int) $id
@@ -323,19 +297,16 @@ Route::get('/nivel2/libros/insertar', function () {
 // B) Actualizar el stock de un libro
 Route::get('/nivel2/libros/actualizar/{id}/{valor}', function ($id, $valor) {
 
-    // Comprobamos si existe un libro con ese ID
     $existe = DB::table('libros')
         ->where('id', $id)
         ->exists();
 
-    // Si no existe, devolvemos un error 404
     if (!$existe) {
         return response()->json([
             'mensaje' => 'Libro no encontrado'
         ], 404);
     }
 
-    // Buscamos el libro por ID y actualizamos su stock
     $actualizados = DB::table('libros')
         ->where('id', $id)
         ->update([
@@ -343,7 +314,6 @@ Route::get('/nivel2/libros/actualizar/{id}/{valor}', function ($id, $valor) {
             'updated_at' => now()
         ]);
 
-    // Devolvemos el resultado en JSON
     return response()->json([
         'mensaje' => 'Stock actualizado correctamente',
         'id' => (int) $id,
@@ -357,25 +327,24 @@ Route::get('/nivel2/libros/actualizar/{id}/{valor}', function ($id, $valor) {
 // C) Eliminar un libro por su ID
 Route::get('/nivel2/libros/eliminar/{id}', function ($id) {
 
-    // Buscamos el libro por ID y lo eliminamos
     $eliminados = DB::table('libros')
         ->where('id', $id)
         ->delete();
 
-    // Comprobamos si se ha eliminado algún registro
     if ($eliminados == 0) {
         return response()->json([
             'mensaje' => 'Libro no encontrado'
         ], 404);
     }
 
-    // Devolvemos un mensaje de confirmación
     return response()->json([
         'mensaje' => 'Libro eliminado correctamente',
         'id' => (int) $id
     ]);
 
 })->whereNumber('id');
+
+
 // =====================================================
 // EJERCICIO 9 - RUTAS CON ELOQUENT
 // =====================================================
@@ -384,10 +353,8 @@ Route::get('/nivel2/libros/eliminar/{id}', function ($id) {
 // A) Mostrar todos los libros
 Route::get('/nivel3/libros', function () {
 
-    // Obtenemos todos los libros utilizando el modelo
     $libros = Libro::all();
 
-    // Devolvemos los libros en formato JSON
     return response()->json($libros);
 
 });
@@ -396,8 +363,6 @@ Route::get('/nivel3/libros', function () {
 // B) Buscar un libro por su ID
 Route::get('/nivel3/libros/{id}', function ($id) {
 
-    // Buscamos el libro por su ID
-    // findOrFail devuelve un error 404 si no existe
     try {
         $libro = Libro::findOrFail($id);
 
@@ -408,28 +373,34 @@ Route::get('/nivel3/libros/{id}', function ($id) {
         ], 404);
     }
 
-    // Devolvemos el libro encontrado
     return response()->json($libro);
 
 })->whereNumber('id');
 
 
-// C) Filtrar libros por género
+// C) Filtrar libros por género utilizando Scope
 Route::get('/nivel3/libros/filtro/{valor}', function ($valor) {
 
-    // Buscamos los libros cuyo género coincida con el recibido
-    $libros = Libro::where('genero', $valor)->get();
+    $libros = Libro::genero($valor)->get();
 
-    // Devolvemos los resultados en JSON
     return response()->json($libros);
 
 });
 
 
-// D) Insertar un libro nuevo
+// D) Filtrar libros por precio máximo utilizando Scope
+Route::get('/nivel3/libros/precio-maximo/{precio}', function ($precio) {
+
+    $libros = Libro::precioMaximo((float) $precio)->get();
+
+    return response()->json($libros);
+
+});
+
+
+// E) Insertar un libro nuevo
 Route::get('/nivel3/libros/insertar', function () {
 
-    // Creamos un nuevo libro utilizando Eloquent
     $libro = Libro::create([
         'titulo' => 'El camino de los reyes',
         'autor' => 'Brandon Sanderson',
@@ -438,7 +409,6 @@ Route::get('/nivel3/libros/insertar', function () {
         'stock' => 11
     ]);
 
-    // Devolvemos el libro creado en JSON
     return response()->json([
         'mensaje' => 'Libro insertado correctamente',
         'libro' => $libro
@@ -447,26 +417,21 @@ Route::get('/nivel3/libros/insertar', function () {
 });
 
 
-// E) Actualizar un libro por su ID
+// F) Actualizar un libro por su ID
 Route::get('/nivel3/libros/actualizar/{id}', function ($id) {
 
-    // Buscamos el libro por su ID
     $libro = Libro::find($id);
 
-    // Comprobamos si existe
     if (!$libro) {
         return response()->json([
             'mensaje' => 'Libro no encontrado'
         ], 404);
     }
 
-    // Modificamos el stock del libro
     $libro->stock = 25;
 
-    // Guardamos los cambios en la base de datos
     $libro->save();
 
-    // Devolvemos el libro actualizado
     return response()->json([
         'mensaje' => 'Libro actualizado correctamente',
         'libro' => $libro
@@ -475,23 +440,19 @@ Route::get('/nivel3/libros/actualizar/{id}', function ($id) {
 })->whereNumber('id');
 
 
-// F) Eliminar un libro por su ID
+// G) Eliminar un libro por su ID
 Route::get('/nivel3/libros/eliminar/{id}', function ($id) {
 
-    // Buscamos el libro por su ID
     $libro = Libro::find($id);
 
-    // Comprobamos si existe
     if (!$libro) {
         return response()->json([
             'mensaje' => 'Libro no encontrado'
         ], 404);
     }
 
-    // Eliminamos el libro
     $libro->delete();
 
-    // Devolvemos un mensaje de confirmación
     return response()->json([
         'mensaje' => 'Libro eliminado correctamente',
         'id' => (int) $id
