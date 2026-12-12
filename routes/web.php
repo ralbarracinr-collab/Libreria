@@ -241,3 +241,43 @@ Route::get('/nivel2/libros/filtro/{valor}', function ($valor) {
     return response()->json($libros);
 
 });
+// EJERCICIO 6 - CONSULTAS AVANZADAS CON QUERY BUILDER
+
+
+// A) Mostrar estadísticas de los libros
+Route::get('/nivel2/stats', function () {
+
+    // Contamos todos los libros de la tabla
+    $total = DB::table('libros')->count();
+
+    // Calculamos el precio medio
+    $media = DB::table('libros')->avg('precio');
+
+    // Obtenemos el precio más alto
+    $maximo = DB::table('libros')->max('precio');
+
+    // Obtenemos el precio más bajo
+    $minimo = DB::table('libros')->min('precio');
+
+    // Devolvemos todas las estadísticas en formato JSON
+    return response()->json([
+        'count' => $total,
+        'avg' => $media,
+        'max' => $maximo,
+        'min' => $minimo
+    ]);
+
+});
+// B) Buscar libros utilizando LIKE
+Route::get('/nivel2/libros/buscar/{texto}', function ($texto) {
+
+    // Buscamos libros cuyo título o autor contenga el texto recibido
+    $libros = DB::table('libros')
+        ->where('titulo', 'LIKE', '%' . $texto . '%')
+        ->orWhere('autor', 'LIKE', '%' . $texto . '%')
+        ->get();
+
+    // Devolvemos los resultados encontrados en JSON
+    return response()->json($libros);
+
+});
