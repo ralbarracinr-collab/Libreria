@@ -55,7 +55,22 @@ Cada libro tiene los siguientes datos: título, autor, género, precio y stock.
 
    `php artisan serve`
 
-#Extras
+
+## Comparativa de los tres niveles
+
+| Aspecto | Nivel 1: SQL directo | Nivel 2: Query Builder | Nivel 3: Eloquent |
+|---|---|---|---|
+| Líneas para listar todos | 2 principales | 2 principales | 2 principales |
+| ¿Necesita escribir SQL? | Sí | No | No |
+| ¿Qué devuelve? | Array de objetos | Colección de objetos | Colección de modelos |
+| ¿Cuál es más legible? | Menos legible | Bastante legible | Más legible |
+| ¿Cuál usaría en un proyecto real? | Para consultas específicas | Para consultas complejas | Para trabajar con modelos y relaciones |
+
+### Reflexión personal
+
+Después de realizar los ejercicios, en mi opinión, creo que Eloquent es el método más cómodo porque permite trabajar directamente con los modelos y escribir código más sencillo. Query Builder también resulta útil para construir consultas sin escribir SQL. SQL directo ofrece más control, aunque requiere escribir las consultas manualmente.
+
+
 ## Comparativa y conclusión
 
 | Método | Ventaja | Inconveniente |
