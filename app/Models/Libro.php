@@ -9,7 +9,7 @@ class Libro extends Model
     // Indicamos la tabla que utiliza este modelo
     protected $table = 'libros';
 
-    // Campos que permitimos insertar o modificar
+    // Campos que se pueden insertar o modificar
     protected $fillable = [
         'titulo',
         'autor',
@@ -18,7 +18,7 @@ class Libro extends Model
         'stock'
     ];
 
-    // Indicamos el tipo de dato de cada campo
+    // Indicamos el tipo de dato de algunos campos
     protected $casts = [
         'precio' => 'decimal:2',
         'stock' => 'integer'
