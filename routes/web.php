@@ -3,6 +3,7 @@
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\DB;
 
+
 // EJERCICIO 2 - CONSULTAS BÁSICAS (SQL DIRECTO)
 
 
@@ -46,7 +47,7 @@ Route::get('/nivel1/libros/{id}', function ($id) {
     // Si existe el libro, devolvemos el primer resultado encontrado
     return response()->json($libro[0]);
 
-});
+})->whereNumber('id');
 
 
 // C) Filtrar libros por género
@@ -63,5 +64,41 @@ Route::get('/nivel1/libros/filtro/{valor}', function ($valor) {
 
     // Devolvemos los resultados encontrados en formato JSON
     return response()->json($libros);
+
+});
+
+
+// EJERCICIO 3 - CONSULTAS CON FILTROS (SQL DIRECTO)
+
+
+// A) Mostrar libros con precio menor o igual al indicado
+Route::get('/nivel1/libros/baratos/{precio}', function ($precio) {
+
+    // Buscamos los libros cuyo precio sea menor o igual al recibido
+    // Los ordenamos de menor a mayor precio
+    $libros = DB::select(
+        'SELECT * FROM libros WHERE precio <= ? ORDER BY precio ASC',
+        [$precio]
+    );
+
+    // Devolvemos los libros encontrados en formato JSON
+    return response()->json($libros);
+
+});
+
+
+// B) Mostrar estadísticas de los libros
+Route::get('/nivel1/libros/stats', function () {
+
+    // Contamos los libros y calculamos el precio medio
+    $resultado = DB::select(
+        'SELECT COUNT(*) AS total, AVG(precio) AS precio_medio FROM libros'
+    );
+
+    // Devolvemos las estadísticas en formato JSON
+    return response()->json([
+        'total' => (int) $resultado[0]->total,
+        'precio_medio' => (float) $resultado[0]->precio_medio
+    ]);
 
 });
