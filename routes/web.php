@@ -281,3 +281,97 @@ Route::get('/nivel2/libros/buscar/{texto}', function ($texto) {
     return response()->json($libros);
 
 });
+// =====================================================
+// EJERCICIO 7 - MODIFICACIONES CON QUERY BUILDER
+// =====================================================
+
+
+// A) Insertar un libro nuevo
+Route::get('/nivel2/libros/insertar', function () {
+
+    // Insertamos un libro nuevo en la tabla
+    $insertado = DB::table('libros')->insert([
+        'titulo' => 'El Silmarillion',
+        'autor' => 'J.R.R. Tolkien',
+        'genero' => 'Fantasía',
+        'precio' => 23.50,
+        'stock' => 9,
+        'created_at' => now(),
+        'updated_at' => now()
+    ]);
+
+    // Comprobamos si se ha insertado correctamente
+    if (!$insertado) {
+        return response()->json([
+            'mensaje' => 'No se pudo insertar el libro'
+        ], 500);
+    }
+
+    // Obtenemos el ID del libro insertado
+    $id = DB::getPdo()->lastInsertId();
+
+    // Devolvemos un mensaje de confirmación en JSON
+    return response()->json([
+        'mensaje' => 'Libro insertado correctamente',
+        'id' => (int) $id
+    ], 201);
+
+});
+
+
+// B) Actualizar el stock de un libro
+Route::get('/nivel2/libros/actualizar/{id}/{valor}', function ($id, $valor) {
+
+    // Comprobamos si existe un libro con ese ID
+    $existe = DB::table('libros')
+        ->where('id', $id)
+        ->exists();
+
+    // Si no existe, devolvemos un error 404
+    if (!$existe) {
+        return response()->json([
+            'mensaje' => 'Libro no encontrado'
+        ], 404);
+    }
+
+    // Buscamos el libro por ID y actualizamos su stock
+    $actualizados = DB::table('libros')
+        ->where('id', $id)
+        ->update([
+            'stock' => (int) $valor,
+            'updated_at' => now()
+        ]);
+
+    // Devolvemos el resultado en JSON
+    return response()->json([
+        'mensaje' => 'Stock actualizado correctamente',
+        'id' => (int) $id,
+        'nuevo_stock' => (int) $valor,
+        'registros_modificados' => $actualizados
+    ]);
+
+})->whereNumber('id')->whereNumber('valor');
+
+
+// C) Eliminar un libro por su ID
+Route::get('/nivel2/libros/eliminar/{id}', function ($id) {
+
+    // Buscamos el libro por ID y lo eliminamos
+    $eliminados = DB::table('libros')
+        ->where('id', $id)
+        ->delete();
+
+    // Comprobamos si se ha eliminado algún registro
+    if ($eliminados == 0) {
+        return response()->json([
+            'mensaje' => 'Libro no encontrado'
+        ], 404);
+    }
+
+    // Devolvemos un mensaje de confirmación
+    return response()->json([
+        'mensaje' => 'Libro eliminado correctamente',
+        'id' => (int) $id
+    ]);
+
+})->whereNumber('id');
