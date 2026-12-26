@@ -11,10 +11,13 @@ class LibroController extends Controller
      * Display a listing of the resource.
      */
     public function index()
-    {
-        //
-    }
+{
+    // Obtenemos todos los libros ordenados por título
+    $libros = Libro::orderBy('titulo')->get();
 
+    // Enviamos los libros a la vista
+    return view('libros.index', compact('libros'));
+}
     /**
      * Show the form for creating a new resource.
      */
