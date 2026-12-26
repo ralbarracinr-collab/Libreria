@@ -4,6 +4,7 @@
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\DB;
 use App\Models\Libro;
+use App\Http\Controllers\LibroController;
 
 
 // =====================================================
@@ -459,3 +460,5 @@ Route::get('/nivel3/libros/eliminar/{id}', function ($id) {
     ]);
 
 })->whereNumber('id');
+// NUEVO CRUD WEB CON CONTROLADOR
+Route::resource('libros', LibroController::class);
