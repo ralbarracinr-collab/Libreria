@@ -12,6 +12,7 @@
         <thead>
             <tr>
                 <th>Título</th>
+                <a href="{{ route('libros.create') }}">Añadir nuevo libro</a>
                 <th>Autor</th>
                 <th>Género</th>
                 <th>Precio</th>
