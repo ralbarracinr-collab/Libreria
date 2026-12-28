@@ -37,11 +37,12 @@ class LibroController extends Controller
     /**
      * Display the specified resource.
      */
-    public function show(Libro $libro)
-    {
-        //
-    }
-
+    // Mostrar los detalles de un libro
+public function show(Libro $libro)
+{
+    // Enviamos el libro a la vista de detalle
+    return view('libros.show', compact('libro'));
+}
     /**
      * Show the form for editing the specified resource.
      */

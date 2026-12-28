@@ -16,6 +16,7 @@
                 <th>Género</th>
                 <th>Precio</th>
                 <th>Stock</th>
+                <th>Acciones</th>
             </tr>
         </thead>
 
@@ -29,6 +30,9 @@
                     <td>{{ $libro->genero }}</td>
                     <td>{{ number_format($libro->precio, 2, ',', '.') }} €</td>
                     <td>{{ $libro->stock }}</td>
+                    <td>
+                        <a href="{{ route('libros.show', $libro) }}">Ver detalles</a>
+                    </td>
                 </tr>
 
             @empty
